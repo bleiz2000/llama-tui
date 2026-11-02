@@ -1,0 +1,32 @@
+[package]
+name = "llama-tui"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Лёгкая TUI-панель управления llama-server в стиле btop"
+license = "MIT"
+
+[dependencies]
+# UI: только ratatui + crossterm, без async-рантаймов и тяжёлых фреймворков
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm"] }
+crossterm = "0.29"
+
+# Системный монитор. Отключаем всё лишнее (диски, сеть, процессы, GPU из sysinfo),
+# чтобы не тратить память и не тянуть лишние зависимости.
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+
+# NVIDIA NVML (VRAM/температура). Библиотека загружается динамически.
+nvml-wrapper = "0.13"
+
+# Сигналы Omarchy (SIGUSR1/SIGUSR2/SIGWINCH) — без потоков и polling-циклов.
+# 0.3 уже используется crossterm, поэтому отдельной копии не будет.
+signal-hook = { version = "0.3", default-features = false }
+
+# Только для SIGINT через libc::kill — без nix/tokio.
+libc = "0.2"
+
+[profile.release]
+opt-level = "z"
+lto = "thin"
+codegen-units = 1
+strip = true
